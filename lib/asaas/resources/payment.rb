@@ -72,8 +72,7 @@ module Asaas
       end
 
       def self.pix_qr_code(id, opts = {})
-        response = client(opts).request(:get, "#{resource_path}/#{id}/pixQrCode")
-        AsaasObject.construct_from(response)
+        request_object(:get, "#{resource_path}/#{id}/pixQrCode", {}, opts)
       end
 
       def self.simulate(params = {}, opts = {})

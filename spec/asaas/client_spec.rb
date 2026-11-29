@@ -262,6 +262,7 @@ RSpec.describe Asaas::Client do
         allow(http).to receive(:use_ssl=)
         allow(http).to receive(:read_timeout=)
         allow(http).to receive(:open_timeout=)
+        allow(http).to receive(:max_retries=)
         allow(http).to receive(:request).and_return(
           instance_double(Net::HTTPResponse, code: "200", body: "{}", :[] => nil)
         )
@@ -271,6 +272,17 @@ RSpec.describe Asaas::Client do
         expect(http).to have_received(:read_timeout=).with(65)
         expect(http).to have_received(:open_timeout=).with(65)
         expect(Asaas.config.timeout).to eq(30)
+      end
+
+      it "turns off Net::HTTP's own resend so a timeout is not doubled" do
+        transports = []
+        original = Net::HTTP.method(:new)
+        allow(Net::HTTP).to receive(:new) { |*args| original.call(*args).tap { |transport| transports << transport } }
+        stub_request(:get, "#{base_url}/payments/pay_1").to_return(status: 200, body: "{}")
+
+        client.request(:get, "/payments/pay_1", retryable: false, timeout: 5)
+
+        expect(transports.last.max_retries).to eq(0)
       end
     end
 

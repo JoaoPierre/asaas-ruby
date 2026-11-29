@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- `Payment.pix_qr_code` now forwards `retryable` and `timeout`, like every other call.
+  It used to drop them, so a slow Asaas held the caller for every retry at the default timeout.
+- Requests no longer let Net::HTTP resend an idempotent call after a read timeout
+  (`max_retries = 0`): a `timeout: 5` GET used to wait 10 s. Retries stay the client's own.
+
 ## [0.2.0] - 2026-11-17
 
 Covers every operation in Asaas's public API reference. Each new method forwards

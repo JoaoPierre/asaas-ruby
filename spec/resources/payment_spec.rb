@@ -77,6 +77,19 @@ RSpec.describe Asaas::Resources::Payment do
       expect(result.encodedImage).to eq("image_data")
       expect(request).to have_been_requested.once
     end
+
+    it "forwards retryable and timeout to the SDK client" do
+      client = instance_double(Asaas::Client)
+      allow(described_class).to receive(:client).with({ api_key: "sub_key", retryable: false, timeout: 5 })
+                                                .and_return(client)
+      expect(client).to receive(:request).with(:get, "/payments/pay_1/pixQrCode", params: {}, idempotency_key: nil,
+                                                                                  retryable: false, timeout: 5)
+                                         .and_return({ "encodedImage" => "image_data" })
+
+      result = described_class.pix_qr_code("pay_1", api_key: "sub_key", retryable: false, timeout: 5)
+
+      expect(result.encodedImage).to eq("image_data")
+    end
   end
 
   describe ".retrieve" do
