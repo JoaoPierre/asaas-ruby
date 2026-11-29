@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- `Payment.pix_qr_code` now forwards `retryable` and `timeout`, like every other call.
+  It used to drop them, so a slow Asaas held the caller for every retry at the default timeout.
+
 ## [0.2.0] - 2026-11-17
 
 Covers every operation in Asaas's public API reference. Each new method forwards
