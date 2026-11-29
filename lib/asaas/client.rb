@@ -123,6 +123,10 @@ module Asaas
       http.use_ssl      = uri.scheme == "https"
       http.read_timeout = timeout || @config.timeout
       http.open_timeout = timeout || @config.timeout
+      # Retries are the client's (retryable / max_retries). Net::HTTP would
+      # otherwise resend an idempotent request once on its own after a read
+      # timeout, doubling the time a caller asked for.
+      http.max_retries  = 0
 
       req = build_request(method, uri, headers, body)
 
