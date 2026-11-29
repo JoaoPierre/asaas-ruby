@@ -83,7 +83,7 @@ RSpec.describe Asaas::Resources::Payment do
       allow(described_class).to receive(:client).with({ api_key: "sub_key", retryable: false, timeout: 5 })
                                                 .and_return(client)
       expect(client).to receive(:request).with(:get, "/payments/pay_1/pixQrCode", params: {}, idempotency_key: nil,
-                                                                                         retryable: false, timeout: 5)
+                                                                                  retryable: false, timeout: 5)
                                          .and_return({ "encodedImage" => "image_data" })
 
       result = described_class.pix_qr_code("pay_1", api_key: "sub_key", retryable: false, timeout: 5)
