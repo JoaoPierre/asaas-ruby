@@ -30,6 +30,18 @@ RSpec.describe Asaas::Resources::MyAccount do
 
       expect(stub).to have_been_requested
     end
+
+    it "forwards retryable and timeout to the SDK client" do
+      client = instance_double(Asaas::Client)
+      allow(described_class).to receive(:client).with({ timeout: 3, retryable: false }).and_return(client)
+      expect(client).to receive(:request).with(:get, "/myAccount/status", params: {}, idempotency_key: nil,
+                                                                          retryable: false, timeout: 3)
+                                         .and_return({ "general" => "PENDING" })
+
+      result = described_class.status(timeout: 3, retryable: false)
+
+      expect(result.general).to eq("PENDING")
+    end
   end
 
   describe ".commercial_info" do
@@ -45,6 +57,32 @@ RSpec.describe Asaas::Resources::MyAccount do
       expect(result).to be_a(Asaas::AsaasObject)
       expect(result.incomeValue).to eq(24_000.0)
       expect(result.site).to eq("https://scoby.example")
+    end
+
+    it "forwards retryable and timeout to the SDK client" do
+      client = instance_double(Asaas::Client)
+      allow(described_class).to receive(:client).with({ timeout: 3, retryable: false }).and_return(client)
+      expect(client).to receive(:request).with(:get, "/myAccount/commercialInfo/", params: {}, idempotency_key: nil,
+                                                                                   retryable: false, timeout: 3)
+                                         .and_return({ "companyName" => "Scoby" })
+
+      result = described_class.commercial_info(timeout: 3, retryable: false)
+
+      expect(result.companyName).to eq("Scoby")
+    end
+  end
+
+  describe ".wallets" do
+    it "forwards retryable and timeout to the SDK client" do
+      client = instance_double(Asaas::Client)
+      allow(described_class).to receive(:client).with({ timeout: 3, retryable: false }).and_return(client)
+      expect(client).to receive(:request).with(:get, "/wallets/", params: {}, retryable: false, timeout: 3)
+                                         .and_return(list_response([]))
+
+      result = described_class.wallets(timeout: 3, retryable: false)
+
+      expect(result).to be_a(Asaas::ListObject)
+      expect(result.to_a).to eq([])
     end
   end
 

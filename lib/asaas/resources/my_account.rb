@@ -11,13 +11,11 @@ module Asaas
       # Authoritative KYC registration status. Returns an AsaasObject exposing
       # commercialInfo, documentation, bankAccountInfo and general statuses.
       def self.status(opts = {})
-        response = client(opts).request(:get, "/myAccount/status")
-        AsaasObject.construct_from(response)
+        request_object(:get, "/myAccount/status", {}, opts)
       end
 
       def self.commercial_info(opts = {})
-        response = client(opts).request(:get, "/myAccount/commercialInfo/")
-        AsaasObject.construct_from(response)
+        request_object(:get, "/myAccount/commercialInfo/", {}, opts)
       end
 
       def self.update_commercial_info(profile, opts = {})
